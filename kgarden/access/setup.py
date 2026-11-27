@@ -47,6 +47,19 @@ APPS = [
 			("admin", "ผู้ดูแล ConstructionERP", ""),
 		],
 	},
+	# Platform plan apps (sign-in through Keycloak, so no OAuth client here). Role and scope still come
+	# from the User form; sync/access_sync.py in kgarden-platform carries them to Keycloak and the app.
+	{
+		"app_code": "OPENBOXES",
+		"app_name": "OpenBoxes คลังสินค้า",
+		"scope_doctype": "Warehouse",
+		"roles": [("operator", "พนักงานคลัง", ""), ("supervisor", "หัวหน้าคลัง", ""), ("admin", "ผู้ดูแล OpenBoxes", "")],
+	},
+	{
+		"app_code": "CARBON",
+		"app_name": "Carbon การผลิต",
+		"roles": [("operator", "พนักงานผลิต", ""), ("supervisor", "หัวหน้างานผลิต", ""), ("admin", "ผู้ดูแล Carbon", "")],
+	},
 ]
 
 
