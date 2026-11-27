@@ -20,6 +20,8 @@ SERVICE_USERS = {
 	"integration@example.com": ("System User", ("Stock User", "Stock Manager", "Manufacturing User", "Item Manager")),
 	"wms.access@example.com": ("Website User", ("KG Access Service",)),
 	"cerp.access@example.com": ("Website User", ("KG Access Service",)),
+	# sync/access_sync.py in kgarden-platform: reads kgarden.access.people.people for Keycloak
+	"kg.sync@example.com": ("Website User", ("KG Access Service",)),
 }
 
 
@@ -75,8 +77,8 @@ def provision(urls: str | dict | None = None, rotate: int = 0) -> str:
 	sync_desktop_icons()  # base_url was set with db_set, which skips KG App.on_update
 	frappe.db.commit()
 
-	# The Go bridges and the MES are retired (2026-11-27), so the K Garden stack needs no keys in .env.
-	env = {}
+	# The Go bridges and the MES are retired (2026-11-27); the access sync reads people for Keycloak.
+	env = {"KG_SYNC_API_KEY": keys["kg.sync@example.com"][0], "KG_SYNC_API_SECRET": keys["kg.sync@example.com"][1]}
 	# For the apps' own configuration (ConstructionERP and WMS .env), not for the K Garden stack.
 	apps = {
 		"CERP_KGARDEN_ACCESS_API_KEY": keys["cerp.access@example.com"][0],

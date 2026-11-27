@@ -156,10 +156,18 @@ CUSTOM_FIELDS = {
 			"description": "ใช้ยืนยันตัวที่แท็บเล็ตหน้างานคู่กับ PIN",
 		},
 		{
+			"fieldname": "kg_team",
+			"label": "ทีม",
+			"fieldtype": "Select",
+			"options": "\nทีมบัญชี\nทีมก่อสร้าง\nทีมคลัง\nทีมผลิต\nผู้ดูแลระบบ",
+			"insert_after": "kg_employee_code",
+			"description": "เข้าได้เฉพาะแอปของทีม (ตั้งที่ Keycloak); ซิงก์ไป Keycloak พร้อมรหัสพนักงาน",
+		},
+		{
 			"fieldname": "kg_superadmin",
 			"label": "ผู้ดูแลระบบสูงสุด (เข้าได้ทุกแอปในฐานะแอดมิน)",
 			"fieldtype": "Check",
-			"insert_after": "kg_employee_code",
+			"insert_after": "kg_team",
 		},
 		{
 			"fieldname": "kg_access_managed",
