@@ -15,7 +15,7 @@
    "reqd": 1,
    "unique": 1,
    "in_list_view": 1,
-   "description": "WMS, CERP, MES_FLOOR, ERPNEXT ..."
+   "description": "WMS, CERP, ERPNEXT ..."
   },
   {
    "fieldname": "app_name",

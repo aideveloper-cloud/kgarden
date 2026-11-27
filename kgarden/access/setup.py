@@ -47,13 +47,6 @@ APPS = [
 			("admin", "ผู้ดูแล ConstructionERP", ""),
 		],
 	},
-	{
-		"app_code": "MES_FLOOR",
-		"app_name": "แท็บเล็ตหน้างานผลิต (MES)",
-		"redirect": "http://127.0.0.1:5180/auth/callback",
-		"base_url": "http://127.0.0.1:5180",
-		"roles": [("operator", "ผู้ปฏิบัติงาน", ""), ("supervisor", "หัวหน้างาน", "")],
-	},
 ]
 
 

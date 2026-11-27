@@ -18,7 +18,6 @@ from kgarden.access.setup import APPS
 # user -> (user type, roles). The access accounts only call kgarden.access.api.
 SERVICE_USERS = {
 	"integration@example.com": ("System User", ("Stock User", "Stock Manager", "Manufacturing User", "Item Manager")),
-	"mes.access@example.com": ("Website User", ("KG Access Service",)),
 	"wms.access@example.com": ("Website User", ("KG Access Service",)),
 	"cerp.access@example.com": ("Website User", ("KG Access Service",)),
 }
@@ -48,7 +47,7 @@ def setup_company(company: str, abbr: str, admin_email: str, language: str = "th
 
 
 def provision(urls: str | dict | None = None, rotate: int = 0) -> str:
-	"""urls: {"MES_FLOOR": "https://mes...", "CERP": "https://construction...", "WMS": "https://pos..."}"""
+	"""urls: {"CERP": "https://construction...", "WMS": "https://pos..."}"""
 	if isinstance(urls, str):
 		urls = json.loads(urls or "{}")
 	urls = urls or {}
@@ -58,7 +57,6 @@ def provision(urls: str | dict | None = None, rotate: int = 0) -> str:
 	ensure_access()
 	construction.ensure()
 	keys = {user: _service_user(user, kind, roles, bool(int(rotate))) for user, (kind, roles) in SERVICE_USERS.items()}
-	keys[construction.API_USER] = _api_keys(construction.API_USER, bool(int(rotate)))
 
 	clients = {}
 	for spec in APPS:
@@ -77,22 +75,8 @@ def provision(urls: str | dict | None = None, rotate: int = 0) -> str:
 	sync_desktop_icons()  # base_url was set with db_set, which skips KG App.on_update
 	frappe.db.commit()
 
-	abbr = frappe.db.get_value("Company", construction.COMPANY, "abbr")
-	vat = frappe.db.get_value("Account", {"company": construction.COMPANY, "account_type": "Tax",
-	                                      "account_name": ["like", "%VAT%"], "is_group": 0}, "name")
-	integ, mes_acc, cerp_int = keys["integration@example.com"], keys["mes.access@example.com"], keys[construction.API_USER]
-	env = {
-		"MES_ERPNEXT_API_KEY": integ[0], "MES_ERPNEXT_API_SECRET": integ[1],
-		"WMS_ERPNEXT_API_KEY": integ[0], "WMS_ERPNEXT_API_SECRET": integ[1],
-		"MES_ACCESS_API_KEY": mes_acc[0], "MES_ACCESS_API_SECRET": mes_acc[1],
-		"MES_OIDC_CLIENT_ID": clients["MES_FLOOR"][0], "MES_OIDC_CLIENT_SECRET": clients["MES_FLOOR"][1],
-		"CERP_ERPNEXT_API_KEY": cerp_int[0], "CERP_ERPNEXT_API_SECRET": cerp_int[1],
-		"CERP_BRIDGE_COMPANY": construction.COMPANY,
-		"CERP_BRIDGE_VAT_ACCOUNT": vat or "",
-		"CERP_BRIDGE_WHT_ACCOUNT": f"{construction.WHT_ACCOUNT_NAME} - {abbr}",
-		"CERP_BRIDGE_SUPPLIER_GROUP": (frappe.db.exists("Supplier Group", "Local")
-		                               or frappe.db.get_value("Supplier Group", {"is_group": 0}, "name") or ""),
-	}
+	# The Go bridges and the MES are retired (2026-11-27), so the K Garden stack needs no keys in .env.
+	env = {}
 	# For the apps' own configuration (ConstructionERP and WMS .env), not for the K Garden stack.
 	apps = {
 		"CERP_KGARDEN_ACCESS_API_KEY": keys["cerp.access@example.com"][0],

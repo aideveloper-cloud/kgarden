@@ -15,7 +15,7 @@ use_json_request_body = True
 required_apps = ["erpnext"]
 
 # One "K Garden" tile on the desk's Apps screen: it opens /kgarden-apps, the person's own list of
-# K Garden apps (MES floor tablets, ConstructionERP, WMS). Shown only to people with at least one.
+# K Garden apps (ConstructionERP, WMS). Shown only to people with at least one.
 add_to_apps_screen = [
 	{
 		"name": "kgarden",

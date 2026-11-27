@@ -16,7 +16,6 @@ from kgarden.k_garden.doctype.kg_app.kg_app import SUPER_ADMIN_ROLE
 
 # app_code -> (desktop label, logo)
 ICONS = {
-	"MES_FLOOR": ("แท็บเล็ตหน้างานผลิต (MES)", "/assets/kgarden/images/apps/mes.svg"),
 	"CERP": ("ConstructionERP", "/assets/kgarden/images/apps/cerp.svg"),
 	"WMS": ("WMS คลังวัตถุดิบ", "/assets/kgarden/images/apps/wms.svg"),
 }
