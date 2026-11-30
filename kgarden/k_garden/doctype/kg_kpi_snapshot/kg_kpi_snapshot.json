@@ -1,0 +1,39 @@
+{
+ "doctype": "DocType",
+ "name": "KG KPI Snapshot",
+ "module": "K Garden",
+ "custom": 0,
+ "istable": 0,
+ "editable_grid": 0,
+ "engine": "InnoDB",
+ "track_changes": 0,
+ "description": "Weekly values of the department dashboards (kgarden.kpi), kept for trends and the weekly summary. Written by the scheduler; one row per department, KPI, depot and date.",
+ "fields": [
+  {"fieldname": "department", "fieldtype": "Data", "label": "Department", "reqd": 1, "in_list_view": 1, "in_standard_filter": 1, "search_index": 1},
+  {"fieldname": "kpi", "fieldtype": "Data", "label": "KPI", "reqd": 1, "in_list_view": 1, "in_standard_filter": 1},
+  {"fieldname": "scope", "fieldtype": "Data", "label": "Scope", "description": "Depot (or other unit); empty = the whole department", "in_list_view": 1, "in_standard_filter": 1},
+  {"fieldname": "snapshot_date", "fieldtype": "Date", "label": "Snapshot Date", "reqd": 1, "in_list_view": 1, "search_index": 1},
+  {"fieldname": "value", "fieldtype": "Float", "label": "Value", "precision": "2", "in_list_view": 1},
+  {"fieldname": "status", "fieldtype": "Data", "label": "Status", "in_list_view": 1},
+  {"fieldname": "detail", "fieldtype": "Code", "label": "Detail", "options": "JSON", "read_only": 1}
+ ],
+ "permissions": [
+  {"role": "System Manager", "read": 1, "delete": 1, "report": 1, "export": 1},
+  {"role": "KG Super Admin", "read": 1, "report": 1, "export": 1}
+ ],
+ "sort_field": "snapshot_date",
+ "sort_order": "DESC",
+ "owner": "Administrator",
+ "modified_by": "Administrator",
+ "creation": "2026-11-30 12:00:00.000000",
+ "modified": "2026-11-30 12:00:00.000000",
+ "index_web_pages_for_search": 0,
+ "row_format": "Dynamic",
+ "states": [],
+ "links": [],
+ "actions": [],
+ "autoname": "hash",
+ "naming_rule": "Random",
+ "in_create": 1,
+ "read_only": 1
+}

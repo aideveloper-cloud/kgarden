@@ -201,6 +201,13 @@ update_website_context = "kgarden.access.login.update_website_context"
 # Scheduled Tasks
 # ---------------
 
+# Department dashboards: weekly values for trends and the weekly summary (Monday 06:00, site time).
+scheduler_events = {
+	"cron": {
+		"0 6 * * 1": ["kgarden.kpi.warehouse.take_snapshot"],
+	},
+}
+
 # scheduler_events = {
 # 	"all": [
 # 		"kgarden.tasks.all"

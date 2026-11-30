@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="th">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Dashboard คลังสินค้า · K Garden</title>
+	<link rel="icon" href="/assets/kgarden/images/apps/kgarden.svg">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+	<style>
+		:root {
+			--bg: #08112a; --side: #0b1633; --panel: #0f1c3d; --card: #12224a; --card2: #152a57; --line: #22365f;
+			--text: #e9eef9; --muted: #8e9fc4; --dim: #8090b6;
+			--blue: #2f6bff; --blue2: #1d4fd6; --gold: #f6c343; --gold-text: #231a00;
+			--good: #2dd4bf; --watch: #f5a524; --bad: #ff6b6b; --none: #5f7097;
+			--radius: 16px;
+		}
+		* { box-sizing: border-box; }
+		html, body { margin: 0; background: var(--bg); color: var(--text); }
+		body { font-family: "Prompt", "Noto Sans Thai", "Sarabun", -apple-system, "Segoe UI", sans-serif; font-size: 14px; }
+		a { color: inherit; }
+		:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 10px; }
+		.select:focus-visible, .icon-btn:focus-visible { outline-offset: 3px; }
+		button, select { font: inherit; color: inherit; }
+		.app { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
+
+		/* sidebar */
+		.side { background: var(--side); border-right: 1px solid var(--line); padding: 22px 14px; display: flex; flex-direction: column; gap: 4px;
+			position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+		.brand { display: flex; align-items: center; gap: 8px; padding: 0 8px 4px; }
+		.brand b { font-size: 21px; font-weight: 700; letter-spacing: .2px; white-space: nowrap; }
+		.brand .tag { background: var(--gold); color: var(--gold-text); font-weight: 600; font-size: 12px; border-radius: 8px; padding: 2px 8px; }
+		.brand-sub { color: var(--muted); font-size: 12px; padding: 0 8px 16px; }
+		.nav { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; color: var(--text);
+			text-decoration: none; font-weight: 500; }
+		.nav svg { width: 20px; height: 20px; flex: none; opacity: .85; }
+		.nav .soon { margin-left: auto; font-size: 11px; color: var(--dim); border: 1px solid var(--line); border-radius: 999px; padding: 0 7px; }
+		.nav.off { color: var(--muted); cursor: default; }
+		.nav.on { background: linear-gradient(90deg, var(--blue), var(--blue2)); box-shadow: 0 6px 18px rgba(47,107,255,.35); }
+		.nav.on svg { opacity: 1; }
+		.side .grow { flex: 1; min-height: 16px; }
+		.side .foot { border-top: 1px solid var(--line); padding-top: 12px; display: grid; gap: 4px; }
+		.side .who { color: var(--muted); font-size: 12px; padding: 4px 12px; }
+
+		/* main */
+		main { padding: 22px 28px 48px; min-width: 0; }
+		.top { display: flex; justify-content: flex-end; gap: 10px; align-items: center; margin-bottom: 14px; }
+		.select { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 34px 8px 14px; font-weight: 600;
+			appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+			background-position: calc(100% - 16px) 52%, calc(100% - 11px) 52%; background-size: 5px 5px; background-repeat: no-repeat; cursor: pointer; max-width: 100%; }
+		.icon-btn { background: var(--card); border: 1px solid var(--line); border-radius: 50%; width: 38px; height: 38px; display: grid; place-items: center; cursor: pointer; }
+		.icon-btn:disabled { opacity: .5; cursor: wait; }
+		.hero { position: relative; overflow: hidden; border-radius: 20px; padding: 22px 26px; border: 1px solid #2a4a8f;
+			background: radial-gradient(1200px 300px at 85% -40%, rgba(47,107,255,.55), transparent 60%),
+				linear-gradient(100deg, #1a2d5e 0%, #13306f 55%, #1b3f8f 100%);
+			display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+		.hero::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, rgba(255,255,255,.035) 0 2px, transparent 2px 22px); pointer-events: none; }
+		.hero h1 { margin: 0; font-size: 24px; font-weight: 700; }
+		.hero p { margin: 4px 0 0; color: #c3d0ee; font-size: 13px; }
+		.hero .cta { margin-left: auto; position: relative; z-index: 1; background: var(--gold); color: var(--gold-text); border: 0; border-radius: 999px;
+			padding: 10px 18px; font-weight: 600; cursor: pointer; box-shadow: 0 6px 18px rgba(246,195,67,.3); }
+		.alert { background: rgba(245,165,36,.12); color: var(--watch); border: 1px solid rgba(245,165,36,.35); border-radius: 12px; padding: 10px 14px; margin-top: 12px; }
+
+		.summary { margin-top: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 20px;
+			display: grid; grid-template-columns: minmax(280px, 380px) 1fr; gap: 22px; }
+		.health { display: flex; flex-direction: column; gap: 14px; }
+		.health-top { display: flex; gap: 16px; align-items: center; }
+		.ring { position: relative; width: 112px; height: 112px; flex: none; }
+		.ring .num { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; line-height: 1.05; }
+		.ring .num b { font-size: 30px; font-weight: 700; display: block; }
+		.ring .num small { color: var(--muted); font-size: 12px; }
+		.kicker { color: var(--muted); font-size: 12px; }
+		.headline { font-size: 18px; font-weight: 700; margin: 2px 0 6px; }
+		.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+		.chip { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+		.chip i { width: 15px; height: 15px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 10px; color: #071022; font-weight: 700; }
+		.c-good { color: var(--good); background: rgba(45,212,191,.12); } .c-good i { background: var(--good); }
+		.c-watch { color: var(--watch); background: rgba(245,165,36,.13); } .c-watch i { background: var(--watch); }
+		.c-bad { color: var(--bad); background: rgba(240,74,74,.14); } .c-bad i { background: var(--bad); }
+		.c-none { color: var(--muted); background: rgba(95,112,151,.18); } .c-none i { background: var(--none); }
+		.health-note { color: var(--dim); font-size: 12px; }
+		.rows { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 2px; }
+		.row { display: flex; align-items: center; gap: 10px; padding: 7px 4px; border-radius: 8px; background: none; border: 0; width: 100%; text-align: left; cursor: pointer; }
+		.row:hover { background: rgba(255,255,255,.03); }
+		.row .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+		.row .cnt { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 13px; }
+		.dot { width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 700; color: #071022; flex: none; }
+		.d-good { background: var(--good); } .d-watch { background: var(--watch); } .d-bad { background: var(--bad); } .d-none { background: var(--none); }
+
+		.todo-head { font-weight: 600; margin-bottom: 10px; }
+		.todo { display: grid; gap: 10px; }
+		.todo a { display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+			padding: 12px 14px; text-decoration: none; transition: border-color .15s, transform .15s; }
+		.todo a:hover { border-color: #3a5aa0; transform: translateX(2px); }
+		.todo .n { width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: #e9eef9; color: #0b1633; }
+		.todo .t { flex: 1; min-width: 0; }
+		.todo .t1 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 600; }
+		.todo .t1 .dep { color: var(--muted); font-weight: 500; }
+		.todo .t2 { color: var(--muted); font-size: 13px; margin-top: 2px; }
+		.todo .go { color: var(--muted); font-size: 18px; }
+		.allgood { background: var(--card); border: 1px dashed var(--line); border-radius: 14px; padding: 18px; color: var(--muted); }
+
+		.cards { margin-top: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+		.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; display: flex; flex-direction: column; gap: 8px;
+			position: relative; min-width: 0; }
+		.card::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 3px; background: var(--none); }
+		.card.k-good::before { background: var(--good); } .card.k-watch::before { background: var(--watch); } .card.k-bad::before { background: var(--bad); }
+		.card .h { display: flex; align-items: center; gap: 10px; }
+		.card .h .ic { width: 34px; height: 34px; border-radius: 10px; background: var(--card2); display: grid; place-items: center; flex: none; }
+		.card .h .ic svg { width: 18px; height: 18px; }
+		.card .h b { font-size: 15px; font-weight: 600; flex: 1; min-width: 0; line-height: 1.3; word-break: keep-all; }
+		.card .per { color: var(--muted); font-size: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+		.seg-label { color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; }
+		.segs { display: flex; gap: 4px; }
+		.segs span { height: 6px; flex: 1; border-radius: 4px; background: var(--none); opacity: .7; }
+		.segs .s-good { background: var(--good); opacity: 1; } .segs .s-watch { background: var(--watch); opacity: 1; } .segs .s-bad { background: var(--bad); opacity: 1; }
+		.value { font-size: 30px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+		.value small { font-size: 14px; font-weight: 500; color: var(--muted); margin-left: 4px; }
+		.trend { display: flex; align-items: center; gap: 4px 10px; min-height: 30px; flex-wrap: wrap; }
+		.trend svg { flex: none; overflow: visible; }
+		.delta { font-size: 12px; font-weight: 600; }
+		.delta.up { color: var(--good); } .delta.down { color: var(--bad); } .delta.same { color: var(--muted); }
+		.nohist { font-size: 12px; color: var(--dim); }
+		.sub { color: var(--muted); font-size: 13px; line-height: 1.5; }
+		.formula { color: var(--dim); font-size: 11.5px; border-top: 1px dashed var(--line); padding-top: 8px; margin-top: auto; line-height: 1.5; }
+
+		h2.sec { font-size: 16px; font-weight: 600; margin: 26px 0 12px; }
+		.tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+		.box { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; overflow-x: auto; scroll-margin-top: 16px; }
+		.box.flash { animation: flash 1.2s ease; }
+		@keyframes flash { 0%, 40% { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(246,195,67,.25); } }
+		.box h3 { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+		table { width: 100%; border-collapse: collapse; font-size: 13px; }
+		th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+		th { color: var(--muted); font-weight: 500; }
+		.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+		.code { color: var(--dim); font-size: 12px; }
+		.empty { color: var(--muted); font-size: 13px; padding: 6px 0; }
+		.denied { margin-top: 24px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; }
+		.skel { height: 120px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line); opacity: .5; }
+		.print-head { display: none; }
+
+		@media (max-width: 1100px) { .summary { grid-template-columns: 1fr; } }
+		@media (max-width: 900px) {
+			.app { grid-template-columns: 1fr; }
+			.side { position: static; height: auto; flex-direction: row; overflow-x: auto; padding: 12px; gap: 6px; border-right: 0; border-bottom: 1px solid var(--line); }
+			.brand { padding: 0 8px 0 4px; flex: none; } .brand b { font-size: 17px; }
+			.summary { padding: 14px; } .todo .n { align-self: flex-start; } .brand-sub, .side .grow, .nav.off, .side .who { display: none; }
+			.side .foot { border: 0; padding: 0; display: flex; }
+			.nav { white-space: nowrap; padding: 8px 12px; }
+			main { padding: 16px; }
+			.hero { padding: 18px; } .hero h1 { font-size: 20px; } .hero .cta { margin-left: 0; }
+			.top { justify-content: stretch; } .top .select { flex: 1; }
+			.tables { grid-template-columns: 1fr; }
+		}
+		@media print {
+			:root { --bg: #fff; --side: #fff; --panel: #fff; --card: #f6f7f9; --card2: #eef1f6; --line: #d5d9e0; --text: #111; --muted: #555; --dim: #666;
+				--good: #0f766e; --watch: #b45309; --bad: #c62828; --none: #9aa3b2; }
+			.chip i, .dot { color: #fff; }
+			.side, .top, .hero .cta, #alerts, .todo .go { display: none !important; }
+			.app { display: block; } main { padding: 0; }
+			.hero { background: #fff; border: 1px solid #ccc; color: #111; } .hero::after { display: none; } .hero p { color: #444; }
+			.print-head { display: block; color: #111; font-size: 20px; font-weight: 700; margin-bottom: 10px; }
+			#hello { display: none; }
+			.summary, .card, .box, .todo a { break-inside: avoid; }
+			.cards { grid-template-columns: repeat(4, 1fr); } .tables { grid-template-columns: repeat(3, 1fr); }
+			.todo .n { background: #0b1633; color: #fff; }
+		}
+	</style>
+</head>
+<body>
+<div class="app">
+	<aside class="side" aria-label="แผนก">
+		<div class="brand"><b>K Garden</b><span class="tag">KPI</span></div>
+		<div class="brand-sub">Dashboard กลาง · ทุกแผนก</div>
+		<span class="nav on" aria-current="page">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1z"/><path d="M3 8h18"/><path d="M8 20v-7h8v7"/></svg>
+			คลังสินค้า</span>
+		{% for label, icon in [("ผลิต", "M3 21V10l5 3V10l5 3V10l5 3v8zM17 21v-4"), ("ก่อสร้าง", "M2 20h20M4 20V9l8-5 8 5v11M9 20v-6h6v6"), ("ขาย", "M4 6h16M4 12h10M4 18h7"), ("การตลาด", "M3 11l15-6v14L3 13zM7 13v5"), ("จัดส่ง", "M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-.1M17 19a2 2 0 1 0 0-.1"), ("ซ่อมบำรุง", "M14 6a4 4 0 0 0 4 5l3 3-4 4-3-3a4 4 0 0 0-5-4L3 5l2-2z"), ("การเงิน", "M3 6h18v12H3zM3 10h18M7 15h3"), ("บุคคล (HR)", "M9 11a4 4 0 1 0 0-.1M2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-.1M22 20a5 5 0 0 0-5-5"), ("IT & AI", "M4 5h16v10H4zM8 19h8M12 15v4"), ("พัฒนาธุรกิจ", "M3 17l6-6 4 4 8-8M15 7h6v6")] %}
+		<span class="nav off" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ icon }}"/></svg>{{ label }}<span class="soon">เร็วๆ นี้</span></span>
+		{% endfor %}
+		<div class="grow"></div>
+		<div class="foot">
+			<a class="nav" href="/kgarden-apps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>แอป K Garden</a>
+			<div class="who">{{ full_name }}</div>
+		</div>
+	</aside>
+
+	<main>
+		{% if denied %}
+		<div class="denied">ไม่มีสิทธิ์ดู Dashboard คลังสินค้า — ต้องมีสิทธิ์เข้าใช้ OpenBoxes (ขอสิทธิ์จากผู้ดูแลระบบ)</div>
+		{% else %}
+		<div class="top">
+			<select class="select" id="depot" aria-label="เลือกคลัง"><option value="">ทุกคลัง</option></select>
+			<button class="icon-btn" id="refresh" type="button" title="ดึงข้อมูลล่าสุด" aria-label="ดึงข้อมูลล่าสุด">
+				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+		</div>
+		<div class="print-head" id="printhead"></div>
+		<section class="hero">
+			<div style="position:relative;z-index:1">
+				<h1 id="hello">สวัสดี {{ first_name }}</h1>
+				<p id="sub">Dashboard คลังสินค้า · กำลังโหลด…</p>
+			</div>
+			<button class="cta" id="print" type="button">🖨 สรุปรายสัปดาห์</button>
+		</section>
+		<div id="alerts"></div>
+
+		<section class="summary">
+			<div class="health" id="health"><div class="skel"></div></div>
+			<div>
+				<div class="todo-head">ทำก่อน</div>
+				<div class="todo" id="todo"><div class="skel"></div></div>
+			</div>
+		</section>
+
+		<div class="cards" id="cards"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+
+		<h2 class="sec">รายละเอียด</h2>
+		<div class="tables" id="tables"></div>
+		{% endif %}
+	</main>
+</div>
+{% if not denied %}
+<script>
+(() => {
+	const STATUS = { good: "ดี", watch: "เฝ้าระวัง", bad: "ต้องแก้", none: "ไม่มีข้อมูล" };
+	const MARK = { good: "✓", watch: "!", bad: "!", none: "–" };
+	const KPIS = [
+		{ key: "accuracy", label: "ความแม่นยำสต็อก", period: "รายสัปดาห์", icon: "M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h11" },
+		{ key: "shortage", label: "ของขาด / ต่ำกว่าขั้นต่ำ", period: "รายสัปดาห์", icon: "M12 9v4M12 17h.01M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" },
+		{ key: "turnover", label: "อัตราหมุนเวียนสต็อก", period: "รายเดือน", icon: "M21 12a9 9 0 1 1-3-6.7M21 3v6h-6" },
+		{ key: "dead", label: "สต็อกค้างนาน", period: "รายเดือน", icon: "M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z" },
+	];
+	const LABEL = Object.fromEntries(KPIS.map((k) => [k.key, k.label]));
+	const HIGHER_IS_BETTER = { accuracy: true, shortage: false, turnover: true, dead: false };
+	const UNIT = { accuracy: "%", shortage: " รายการ", turnover: " รอบ", dead: "%" };
+	const WORST = ["bad", "watch", "good", "none"];
+	const $ = (id) => document.getElementById(id);
+	const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+	const num = (n, d = 0) => (n === null || n === undefined) ? "–" : Number(n).toLocaleString("th-TH", { maximumFractionDigits: d });
+	const baht = (n) => "฿" + num(n, 0);
+	const chip = (s, text) => `<span class="chip c-${s}"><i>${MARK[s]}</i>${text ?? STATUS[s]}</span>`;
+	const worst = (list) => WORST.find((s) => list.includes(s)) || "none";
+	let depot = new URLSearchParams(location.search).get("depot") || "";
+	let busy = false;
+
+	async function load(refresh) {
+		if (busy) return;
+		busy = true; $("refresh").disabled = true;
+		try {
+			const q = new URLSearchParams({ depot, refresh: refresh ? 1 : 0 });
+			const r = await fetch(`/api/method/kgarden.kpi.warehouse.get?${q}`, { headers: { Accept: "application/json" } });
+			const body = await r.json().catch(() => ({}));
+			if (!r.ok) throw new Error(serverMessage(body) || `HTTP ${r.status}`);
+			render(body.message);
+		} catch (e) {
+			$("alerts").innerHTML = `<div class="alert">โหลดข้อมูลไม่สำเร็จ: ${esc(e.message)}</div>`;
+		} finally { busy = false; $("refresh").disabled = false; }
+	}
+	function serverMessage(body) { try { return JSON.parse(JSON.parse(body._server_messages)[0]).message; } catch { return body.exception || ""; } }
+
+	function ring(good, total, status) {
+		const r = 48, c = 2 * Math.PI * r, frac = total ? good / total : 0;
+		const color = { good: "var(--good)", watch: "var(--watch)", bad: "var(--bad)", none: "var(--none)" }[status];
+		return `<div class="ring"><svg width="112" height="112" viewBox="0 0 112 112" role="img" aria-label="ผ่านเกณฑ์ ${good} จาก ${total}">
+			<circle cx="56" cy="56" r="${r}" fill="none" stroke="var(--line)" stroke-width="10"/>
+			<circle cx="56" cy="56" r="${r}" fill="none" stroke="${color}" stroke-width="10" stroke-linecap="round"
+				stroke-dasharray="${(c * frac).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 56 56)"/></svg>
+			<div class="num"><div><b>${good}</b><small>/${total}</small></div></div></div>`;
+	}
+
+	function trend(key, kpi, hist, today) {
+		const past = (hist || []).filter((h) => h.date < today && h.value !== null);
+		const pts = past.map((h) => h.value).concat(kpi.value === null ? [] : [kpi.value]);
+		if (pts.length < 2) return `<div class="trend"><span class="nohist">${past.length ? "" : "ยังไม่มีข้อมูลสัปดาห์ก่อน · เก็บทุกวันจันทร์"}</span></div>`;
+		const w = 116, h = 28, lo = Math.min(...pts), hi = Math.max(...pts), span = hi - lo || 1;
+		const xy = pts.map((v, i) => [i * w / (pts.length - 1), h - 3 - (v - lo) / span * (h - 6)]);
+		const last = xy[xy.length - 1];
+		let delta = "";
+		if (kpi.value !== null && past.length) {
+			const prev = past[past.length - 1].value, diff = kpi.value - prev;
+			const cls = diff === 0 ? "same" : (diff > 0) === HIGHER_IS_BETTER[key] ? "up" : "down";
+			delta = `<span class="delta ${cls}" title="เทียบ ${esc(past[past.length - 1].date)}">${diff > 0 ? "▲" : diff < 0 ? "▼" : "•"} ${num(Math.abs(diff), 2)}${UNIT[key]} จากสัปดาห์ก่อน</span>`;
+		}
+		return `<div class="trend"><svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-label="แนวโน้ม ${pts.length} สัปดาห์">
+			<polyline points="${xy.map((p) => p.map((n) => n.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="var(--muted)" stroke-width="1.6" stroke-linejoin="round"/>
+			<circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="3.2" fill="var(--${kpi.status === "none" ? "none" : kpi.status})"/></svg>${delta}</div>`;
+	}
+
+	function render(d) {
+		const sel = $("depot");
+		sel.innerHTML = `<option value="">ทุกคลัง</option>` + d.depots.map((x) => `<option value="${esc(x.name)}"${x.name === d.selected ? " selected" : ""}>${esc(x.name)}</option>`).join("");
+		const today = d.generated_at.slice(0, 10);
+		const dateTh = new Date(today + "T00:00:00").toLocaleDateString("th-TH", { day: "numeric", month: "long", year: "numeric" });
+		$("sub").textContent = `Dashboard คลังสินค้า · ${d.selected || "ทุกคลัง"} · ${dateTh} · อัปเดต ${d.generated_at.slice(11, 16)}` +
+			(d.bridge_last ? ` · ยอดจาก OpenBoxes ล่าสุด ${d.bridge_last.slice(11, 16)}` : "") + ` · มูลค่าสต็อก ${baht(d.stock_value)}`;
+		$("printhead").textContent = `สรุปรายสัปดาห์ · คลังสินค้า · ${d.selected || "ทุกคลัง"} · ข้อมูล ณ ${dateTh} ${d.generated_at.slice(11, 16)}`;
+		$("alerts").innerHTML = d.errors.map((e) => `<div class="alert">${esc(e)}</div>`).join("");
+
+		const k = d.kpis, t = d.targets;
+		// Health: every depot's measured KPIs (all depots), or this depot's four.
+		const scopeRows = d.selected
+			? KPIS.map((x) => ({ name: x.label, status: k[x.key].status, cnt: STATUS[k[x.key].status], target: `detail-${x.key}` }))
+			: d.by_depot.map((b) => ({ name: b.name, status: worst(Object.values(b.kpis).map((v) => v.status)), cnt: `${b.good}/${b.measured} ข้อ`, depot: b.name }));
+		const all = d.selected ? KPIS.map((x) => k[x.key].status) : d.by_depot.flatMap((b) => Object.values(b.kpis).map((v) => v.status));
+		const n = { good: 0, watch: 0, bad: 0, none: 0 }; all.forEach((s) => n[s]++);
+		const measured = n.good + n.watch + n.bad;
+		const overall = n.bad ? "bad" : n.watch ? "watch" : measured ? "good" : "none";
+		$("health").innerHTML = `<div class="health-top">${ring(n.good, measured, overall)}<div>
+				<div class="kicker">สุขภาพคลัง${d.selected ? " · " + esc(d.selected) : "วันนี้"}</div>
+				<div class="headline">${n.bad ? "มีเรื่องต้องแก้วันนี้" : n.watch ? "มีเรื่องต้องเฝ้าระวัง" : measured ? "ทุกข้ออยู่ในเกณฑ์" : "ยังไม่มีข้อมูล"}</div>
+				<div class="chips">${chip("good", `${n.good} ดี`)}${chip("watch", `${n.watch} เฝ้าระวัง`)}${chip("bad", `${n.bad} ต้องแก้`)}</div>
+				<div class="health-note" style="margin-top:6px">ผ่านเกณฑ์ ${n.good} จาก ${measured} ข้อที่วัดได้${n.none ? ` · ไม่มีข้อมูล ${n.none}` : ""}</div>
+			</div></div>
+			<div class="rows">${scopeRows.map((r) => `<button class="row" type="button" ${r.depot !== undefined ? `data-depot="${esc(r.depot)}"` : `data-target="${r.target}"`}>
+				<span class="dot d-${r.status}">${MARK[r.status]}</span><span class="name">${esc(r.name)}</span><span class="cnt">${esc(r.cnt)}</span></button>`).join("")}</div>`;
+
+		$("todo").innerHTML = d.todo.length ? d.todo.slice(0, 8).map((x, i) => `<a href="#detail-${x.kpi}" data-target="detail-${x.kpi}">
+				<span class="n">${i + 1}</span>
+				<span class="t"><span class="t1">${d.selected ? "" : `<span class="dep">${esc(x.depot)} ·</span>`}${esc(x.title)} ${chip(x.status)}</span>
+				<span class="t2" style="display:block">${esc(LABEL[x.kpi])} — ${esc(x.text)}</span></span><span class="go">›</span></a>`).join("")
+			: `<div class="allgood">ไม่มีเรื่องต้องแก้ตอนนี้ 🎉</div>`;
+
+		// KPI cards: one bar segment per depot (all) or per past week (one depot).
+		const segs = (key) => d.selected
+			? ((d.history || {})[key] || []).filter((h) => h.date < today).slice(-8).map((h) => h.status).concat([k[key].status])
+			: d.by_depot.map((b) => b.kpis[key].status);
+		const card = (x, value, sub, formula) => {
+			const s = segs(x.key), pass = s.filter((v) => v === "good").length, meas = s.filter((v) => v !== "none").length;
+			return `<article class="card k-${k[x.key].status}">
+				<div class="h"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${x.icon}"/></svg></span>
+					<b>${x.label}</b></div>
+				<div class="per"><span>${x.period}</span>${chip(k[x.key].status)}</div>
+				<div class="seg-label"><span>${d.selected ? "ผลย้อนหลัง" : "ผ่านเกณฑ์"} ${pass}/${meas} ${d.selected ? "ครั้ง" : "คลัง"}</span></div>
+				<div class="segs">${s.map((v) => `<span class="s-${v}" title="${STATUS[v]}"></span>`).join("")}</div>
+				<div class="value">${value}</div>${trend(x.key, k[x.key], (d.history || {})[x.key], today)}
+				<div class="sub">${sub}</div><div class="formula">${formula}</div></article>`;
+		};
+		const a = k.accuracy, s = k.shortage, tv = k.turnover, dd = k.dead;
+		$("cards").innerHTML = [
+			card(KPIS[0], a.value === null ? "–" : `${num(a.value, 1)}<small>%</small>`,
+				a.counted ? `นับตรง ${num(a.matched)} จาก ${num(a.counted)} รายการ (7 วัน)` : "ยังไม่มีการนับรอบ (Cycle Count) ใน 7 วันนี้",
+				`รายการที่นับตรงกับระบบ ÷ รายการที่นับ (นับครั้งแรก) · ดี ≥ ${t.accuracy[0]}%`),
+			card(KPIS[1], s.value === null ? "–" : `${num(s.value)}<small>รายการ</small>`,
+				s.with_min ? `หมดคลัง ${num(s.stockout)} · ตั้งขั้นต่ำไว้ ${num(s.with_min)} รายการ` : "ยังไม่ได้ตั้งจุดขั้นต่ำ (min) ใน OpenBoxes",
+				"คงเหลือต่ำกว่าขั้นต่ำที่ตั้งใน OpenBoxes · ดี = ไม่มีรายการขาด"),
+			card(KPIS[2], tv.value === null ? "–" : `${num(tv.value, 2)}<small>รอบ/ปี</small>`,
+				tv.value === null ? "ยังไม่มีมูลค่าสต็อก" : (tv.days ? `ของอยู่ในคลังเฉลี่ย ~${num(tv.days)} วัน` : "ไม่มีการเบิกใช้ใน 30 วัน") + ` · เบิกใช้ 30 วัน ${baht(tv.issued_30)}`,
+				`มูลค่าที่เบิกใช้ 30 วัน × 12 ÷ มูลค่าสต็อกเฉลี่ย (ไม่นับการโอนระหว่างคลัง) · ดี ≥ ${t.turnover[0]} รอบ/ปี`),
+			card(KPIS[3], dd.value === null ? "–" : `${num(dd.value, 1)}<small>%</small>`,
+				dd.count ? `${num(dd.count)} รายการ มูลค่า ${baht(dd.amount)}` : `ไม่มีสินค้าค้างเกิน ${t.dead_days} วัน`,
+				`มูลค่าสินค้าที่ไม่เคลื่อนไหวเกิน ${t.dead_days} วัน ÷ มูลค่าสต็อก · ดี ≤ ${t.dead[0]}%`),
+		].join("");
+
+		const showDepot = !d.selected;
+		const table = (id, title, head, rows, empty) => `<div class="box" id="${id}"><h3>${title}</h3>${rows.length
+			? `<table><thead><tr>${head.map((h) => `<th class="${h[1] || ""}">${h[0]}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>`
+			: `<div class="empty">${empty}</div>`}</div>`;
+		const item = (x) => `${esc(x.name || x.code)}<div class="code">${esc(x.code)}${showDepot && x.depot ? " · " + esc(x.depot) : ""}</div>`;
+		$("tables").innerHTML = [
+			table("detail-accuracy", "นับไม่ตรง (7 วัน)", [["สินค้า"], ["ระบบ", "num"], ["นับได้", "num"], ["ต่าง", "num"]],
+				a.mismatches.map((x) => `<tr><td>${item(x)}</td><td class="num">${num(x.system)} ${esc(x.unit || "")}</td><td class="num">${num(x.counted)}</td><td class="num">${num(x.counted - x.system)}</td></tr>`),
+				a.counted ? "ทุกรายการที่นับตรงกับระบบ" : "ยังไม่มีการนับรอบ"),
+			table("detail-shortage", "ของขาด / ต่ำกว่าขั้นต่ำ", [["สินค้า"], ["คงเหลือ", "num"], ["ขั้นต่ำ", "num"]],
+				s.items.map((x) => `<tr><td>${item(x)}</td><td class="num">${num(x.on_hand)} ${esc(x.unit || "")}${x.on_hand <= 0 ? " " + chip("bad", "หมด") : ""}</td><td class="num">${num(x.min)}</td></tr>`),
+				s.with_min ? "ไม่มีรายการต่ำกว่าขั้นต่ำ" : "ยังไม่ได้ตั้งจุดขั้นต่ำ"),
+			table("detail-turnover", "การหมุนเวียนตามคลัง", [["คลัง"], ["มูลค่าสต็อก", "num"], ["รอบ/ปี", "num"]],
+				d.by_depot.filter((b) => !d.selected || b.name === d.selected).map((b) => `<tr><td>${esc(b.name)}</td><td class="num">${baht(b.stock_value)}</td><td class="num">${num(b.kpis.turnover.value, 2)} ${chip(b.kpis.turnover.status)}</td></tr>`),
+				"ยังไม่มีมูลค่าสต็อก"),
+			table("detail-dead", `สต็อกค้างนาน (เกิน ${t.dead_days} วัน)`, [["สินค้า"], ["คงเหลือ", "num"], ["มูลค่า", "num"], ["เคลื่อนไหวล่าสุด", "num"]],
+				dd.items.map((x) => `<tr><td>${item(x)}</td><td class="num">${num(x.qty, 2)}</td><td class="num">${baht(x.value)}</td><td class="num">${esc(x.last_move)}</td></tr>`),
+				"ไม่มีสินค้าค้างนาน"),
+		].join("");
+	}
+
+	function choose(name) {
+		depot = name;
+		history.replaceState(null, "", depot ? `?depot=${encodeURIComponent(depot)}` : location.pathname);
+		load(false);
+	}
+	function jump(id) {
+		const el = document.getElementById(id);
+		if (!el) return;
+		el.scrollIntoView({ behavior: "smooth", block: "start" });
+		el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+	}
+	$("depot").addEventListener("change", (e) => choose(e.target.value));
+	document.addEventListener("click", (e) => {
+		const row = e.target.closest("[data-depot]"); if (row) { choose(row.dataset.depot); return; }
+		const tgt = e.target.closest("[data-target]"); if (tgt) { e.preventDefault(); jump(tgt.dataset.target); }
+	});
+	$("refresh").addEventListener("click", () => load(true));
+	$("print").addEventListener("click", () => window.print());
+	load(false);
+})();
+</script>
+{% endif %}
+</body>
+</html>
