@@ -33,7 +33,7 @@ APPS = [
 	},
 	{
 		"app_code": "CERP",
-		"app_name": "ConstructionERP (KGF Construction)",
+		"app_name": "KGF-Construction ก่อสร้าง",
 		"scope_doctype": "Project",
 		"redirect": "http://127.0.0.1:5173/auth/oidc/callback",  # ConstructionERP's own OIDC callback route
 		"token_auth": "Client Secret Post",  # ConstructionERP sends the secret in the form body
@@ -44,21 +44,22 @@ APPS = [
 			("approver", "ผู้อนุมัติ", ""),
 			("project_manager", "ผู้จัดการโครงการ", ""),
 			("accountant", "บัญชี", ""),
-			("admin", "ผู้ดูแล ConstructionERP", ""),
+			("admin", "ผู้ดูแลระบบก่อสร้าง", ""),
 		],
 	},
 	# Platform plan apps (sign-in through Keycloak, so no OAuth client here). Role and scope still come
 	# from the User form; sync/access_sync.py in kgarden-platform carries them to Keycloak and the app.
 	{
 		"app_code": "OPENBOXES",
-		"app_name": "OpenBoxes คลังสินค้า",
+		"app_name": "KGF-Warehouse คลังสินค้า",
 		"scope_doctype": "Warehouse",
-		"roles": [("operator", "พนักงานคลัง", ""), ("supervisor", "หัวหน้าคลัง", ""), ("admin", "ผู้ดูแล OpenBoxes", "")],
+		"roles": [("operator", "พนักงานคลัง", ""), ("supervisor", "หัวหน้าคลัง", ""), ("admin", "ผู้ดูแลระบบคลัง", "")],
 	},
 	{
-		"app_code": "CARBON",
-		"app_name": "Carbon การผลิต",
-		"roles": [("operator", "พนักงานผลิต", ""), ("supervisor", "หัวหน้างานผลิต", ""), ("admin", "ผู้ดูแล Carbon", "")],
+		# Production (replaced Carbon on 2026-11-30): sign-in through Keycloak, accounts by the access sync
+		"app_code": "OPENMES",
+		"app_name": "KGF-Production การผลิต",
+		"roles": [("operator", "พนักงานผลิต", ""), ("supervisor", "หัวหน้างานผลิต", ""), ("admin", "ผู้ดูแลระบบผลิต", "")],
 	},
 ]
 
@@ -67,9 +68,11 @@ def ensure():
 	ensure_role(SUPER_ADMIN_ROLE, desk_access=1)
 	ensure_role(SERVICE_ROLE, desk_access=0)
 	for spec in APPS:
-		client = _oauth_client(spec) if spec.get("redirect") else None
 		name = spec["app_code"]
 		doc = frappe.get_doc("KG App", name) if frappe.db.exists("KG App", name) else frappe.new_doc("KG App")
+		# keep the app's OAuth client when the shown name changes (it is looked up by name otherwise)
+		linked = doc.get("oauth_client") if doc.get("oauth_client") and frappe.db.exists("OAuth Client", doc.oauth_client) else None
+		client = linked or (_oauth_client(spec) if spec.get("redirect") else None)
 		doc.update(
 			{
 				"app_code": name,
@@ -85,9 +88,11 @@ def ensure():
 		# or by hand) must survive every migrate.
 		if not doc.base_url:
 			doc.base_url = spec.get("base_url")
-		have = {r.role_code for r in doc.roles}
+		have = {r.role_code: r for r in doc.roles}
 		for code, label, erp_roles in spec["roles"]:
-			if code not in have:
+			if code in have:
+				have[code].role_label = label  # shown names follow the code (e.g. the 2026-12-01 rebrand)
+			else:
 				doc.append("roles", {"role_code": code, "role_label": label, "erpnext_roles": erp_roles})
 		doc.save(ignore_permissions=True)
 	from kgarden.access.desktop import sync_desktop_icons

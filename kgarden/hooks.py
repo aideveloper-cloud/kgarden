@@ -340,3 +340,6 @@ override_whitelisted_methods = {
 	"frappe.integrations.oauth2.authorize": "kgarden.access.oauth.authorize",
 	"frappe.integrations.oauth2.openid_profile": "kgarden.access.oauth.openid_profile",
 }
+
+# K Garden: one sign-out for all apps (Keycloak back-channel logout, access/backchannel.py)
+on_session_creation = "kgarden.access.backchannel.remember_keycloak_session"

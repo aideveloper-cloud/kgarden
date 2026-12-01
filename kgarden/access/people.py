@@ -16,8 +16,8 @@ TEAM_APPS = {
 	"ทีมบัญชี": ["ERPNEXT"],
 	"ทีมก่อสร้าง": ["CERP"],
 	"ทีมคลัง": ["OPENBOXES"],
-	"ทีมผลิต": ["CARBON"],
-	"ผู้ดูแลระบบ": ["ERPNEXT", "CERP", "OPENBOXES", "CARBON"],
+	"ทีมผลิต": ["OPENMES"],
+	"ผู้ดูแลระบบ": ["ERPNEXT", "CERP", "OPENBOXES", "OPENMES"],
 }
 
 

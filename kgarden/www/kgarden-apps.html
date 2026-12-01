@@ -4,7 +4,7 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>K Garden</title>
-	<link rel="icon" href="/assets/kgarden/images/apps/kgarden.svg">
+	<link rel="icon" href="/assets/kgarden/images/apps/kgf-mark.png">
 	<style>
 		:root { --bg: #f7f7f5; --card: #ffffff; --text: #1f2421; --muted: #6b716d; --line: #e4e6e3; --accent: #15803d; }
 		@media (prefers-color-scheme: dark) {
@@ -18,8 +18,11 @@
 		header img { width: 40px; height: 40px; }
 		h1 { font-size: 22px; margin: 0; }
 		.who { color: var(--muted); font-size: 14px; margin-top: 2px; }
-		.back { margin-left: auto; color: var(--muted); text-decoration: none; font-size: 14px; }
-		.back:hover { color: var(--text); }
+		.out { margin-left: auto; }
+		.out button { font: inherit; font-size: 14px; color: var(--muted); background: none; border: 1px solid var(--line);
+			border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+		.out button:hover, .out button:focus-visible { color: var(--text); border-color: var(--accent); outline: none; }
+		.app small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); margin-top: 2px; }
 		.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
 		.app { display: flex; align-items: center; gap: 14px; padding: 18px; background: var(--card);
 			border: 1px solid var(--line); border-radius: 14px; text-decoration: none; color: var(--text);
@@ -33,19 +36,22 @@
 <body>
 <main>
 	<header>
-		<img src="/assets/kgarden/images/apps/kgarden.svg" alt="">
+		<img src="/assets/kgarden/images/apps/kgf-mark.png" alt="KGF" style="background:#fff">
 		<div>
-			<h1>แอป K Garden</h1>
+			<h1>K Garden &amp; Fence</h1>
 			<div class="who">{{ full_name }}</div>
 		</div>
-		<a class="back" href="/desk">← กลับเดสก์ท็อป</a>
+		<form class="out" method="post" action="/api/method/kgarden.access.home.logout">
+			<input type="hidden" name="csrf_token" value="{{ frappe.session.csrf_token }}">
+			<button type="submit">ออกจากระบบ</button>
+		</form>
 	</header>
 	{% if apps %}
 	<div class="grid">
 		{% for app in apps %}
-		<a class="app" href="{{ app.url }}" target="_blank" rel="noopener">
+		<a class="app" href="{{ app.url }}"{% if app.new_tab %} target="_blank" rel="noopener"{% endif %}>
 			<img src="{{ app.logo }}" alt="">
-			<span>{{ app.label }}</span>
+			<span>{{ app.label }}{% if app.hint %}<small>{{ app.hint }}</small>{% endif %}</span>
 		</a>
 		{% endfor %}
 	</div>

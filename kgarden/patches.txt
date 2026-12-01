@@ -5,6 +5,8 @@
 [post_model_sync]
 # Patches added in this section will be executed after doctypes are migrated
 kgarden.patches.retire_mes
+kgarden.patches.carbon_to_openmes
+kgarden.patches.kgf_module_names
 
 [post_fixture_sync]
 # Patches added in this section will be executed after fixtures and customizations

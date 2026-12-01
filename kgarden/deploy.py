@@ -17,7 +17,10 @@ from kgarden.access.setup import APPS
 
 # user -> (user type, roles). The access accounts only call kgarden.access.api.
 SERVICE_USERS = {
-	"integration@example.com": ("System User", ("Stock User", "Stock Manager", "Manufacturing User", "Item Manager")),
+	# the bridges (openboxes-bridge, openmes-bridge, site-bridge); Projects User: construction sites are ERPNext
+	# Projects (kg_cerp_id) that site-bridge creates and the stock mirror books site issues to
+	"integration@example.com": ("System User", ("Stock User", "Stock Manager", "Manufacturing User", "Item Manager",
+	                                            "Projects User")),
 	"wms.access@example.com": ("Website User", ("KG Access Service",)),
 	"cerp.access@example.com": ("Website User", ("KG Access Service",)),
 	# sync/access_sync.py in kgarden-platform: reads kgarden.access.people.people for Keycloak

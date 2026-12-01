@@ -146,6 +146,7 @@ def _erpnext_facts(warehouses: list[str]) -> dict:
 		select coalesce(d.t_warehouse, d.s_warehouse), count(distinct se.name), sum(abs(d.amount))
 		from `tabStock Entry` se join `tabStock Entry Detail` d on d.parent = se.name
 		where se.docstatus = 1 and se.kg_idempotency_key like 'openboxes-txn-%%' and se.remarks like '%%(Adjustment%%'
+		  and se.remarks not like '%%: openmes-%%'  -- production (OpenMES) receipts are not count corrections
 		  and se.posting_date >= %(d7)s and coalesce(d.t_warehouse, d.s_warehouse) in %(wh)s
 		group by coalesce(d.t_warehouse, d.s_warehouse)""", {"d7": d7, "wh": tuple(warehouses)})
 	return {
