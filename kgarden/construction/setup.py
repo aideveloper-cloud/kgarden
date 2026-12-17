@@ -1,13 +1,16 @@
-"""ERPNext side of the ConstructionERP integration (decided 2026-11-18).
+"""ERPNext side of the ConstructionERP integration (decided 2026-11-18; company changed 2026-12-01).
 
-ConstructionERP keeps purchasing (PR -> PO -> approval); ERPNext books it, as a separate company.
+ConstructionERP keeps purchasing (PR -> PO -> approval); ERPNext books it in the company K Garden, with
+the rest of K Garden (user decision 2026-12-01: construction is part of K Garden; ERPNext also refuses a
+project of another company on a purchase order). The earlier separate company "KGF Construction" holds
+test data only and is no longer used.
 `ensure()` is idempotent: bench --site <site> execute kgarden.construction.setup.ensure
 """
 
 import frappe
 
-COMPANY = "KGF Construction"
-ABBR = "KGFC"
+COMPANY = "K Garden"   # created by the K Garden setup; _company() only makes it on an empty site
+ABBR = "KG"
 ITEM_GROUP = "Construction Costs"
 
 # One non-stock purchase item per ConstructionERP cost category; the PO line keeps its own text.
@@ -63,7 +66,10 @@ def _company():
 def _wht_account():
 	if frappe.db.exists("Account", {"account_name": WHT_ACCOUNT_NAME, "company": COMPANY}):
 		return
-	parent = frappe.db.get_value("Account", {"account_name": "Duties and Taxes", "company": COMPANY, "is_group": 1})
+	# the "Duties and Taxes" group: English chart, or the Thai chart's อากรและภาษี
+	parent = frappe.db.get_value(
+		"Account", {"account_name": ["in", ["Duties and Taxes", "อากรและภาษี"]], "company": COMPANY, "is_group": 1}
+	)
 	frappe.get_doc(
 		{
 			"doctype": "Account",

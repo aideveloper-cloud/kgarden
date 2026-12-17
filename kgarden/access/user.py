@@ -20,6 +20,9 @@ from kgarden.access.login import sync_login_name
 from kgarden.k_garden.doctype.kg_app.kg_app import SUPER_ADMIN_ROLE, split_roles
 
 ACCESS_FIELDS = ("kg_superadmin", "kg_employee_code", "kg_app_access")
+# ERPNext areas no app role covers, given to super admins as well (projects, selling, masters)
+SUPER_ADMIN_EXTRA_ROLES = ("Projects Manager", "Projects User", "Sales Manager", "Sales User", "Item Manager",
+                           "Purchase Master Manager", "Sales Master Manager")
 SKIP_USERS = ("Administrator", "Guest")
 
 
@@ -90,8 +93,19 @@ def before_validate(doc, method=None):
 		granted.update(app.roles[row.app_role])
 	if doc.kg_superadmin:
 		granted.update({SUPER_ADMIN_ROLE, "System Manager"})
+		# a super admin may open everything: every app's access role and every ERPNext role any app role gives
+		# (accounting, purchasing, stock, manufacturing and their managers), so ERPNext's own lists open too
+		for app in apps.values():
+			if app.enabled:
+				granted.add(app.access_role)
+				for roles in app.roles.values():
+					granted.update(roles)
+		granted.update(r for r in SUPER_ADMIN_EXTRA_ROLES if frappe.db.exists("Role", r))
 
 	managed = {SUPER_ADMIN_ROLE, "System Manager"}
+	if doc.kg_superadmin or (before and before.get("kg_superadmin")):
+		# taken back when someone stops being a super admin; others may hold them by hand (e.g. sales)
+		managed.update(SUPER_ADMIN_EXTRA_ROLES)
 	for app in apps.values():
 		managed.add(app.access_role)
 		for roles in app.roles.values():

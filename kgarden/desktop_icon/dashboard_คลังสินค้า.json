@@ -1,0 +1,31 @@
+{
+ "app": "kgarden",
+ "bg_color": "gray",
+ "creation": "2026-12-02 10:42:03.021393",
+ "docstatus": 0,
+ "doctype": "Desktop Icon",
+ "hidden": 0,
+ "icon_type": "App",
+ "idx": 0,
+ "label": "Dashboard \u0e04\u0e25\u0e31\u0e07\u0e2a\u0e34\u0e19\u0e04\u0e49\u0e32",
+ "link": "/kpi/warehouse",
+ "link_type": "External",
+ "logo_url": "/assets/kgarden/images/apps/kpi.svg?v=kgf1",
+ "modified": "2026-12-02 10:42:03.021393",
+ "modified_by": "Administrator",
+ "name": "Dashboard \u0e04\u0e25\u0e31\u0e07\u0e2a\u0e34\u0e19\u0e04\u0e49\u0e32",
+ "owner": "Administrator",
+ "restrict_removal": 1,
+ "roles": [
+  {
+   "role": "KG App: OPENBOXES"
+  },
+  {
+   "role": "KG Super Admin"
+  },
+  {
+   "role": "System Manager"
+  }
+ ],
+ "standard": 1
+}

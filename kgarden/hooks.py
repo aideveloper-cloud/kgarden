@@ -14,13 +14,14 @@ use_json_request_body = True
 
 required_apps = ["erpnext"]
 
-# One "K Garden" tile on the desk's Apps screen: it opens /kgarden-apps, the person's own list of
-# K Garden apps (ConstructionERP, WMS). Shown only to people with at least one.
+# One "K Garden" tile on the desk's Apps screen: it opens /kgarden-apps, the K Garden home page (the person's
+# department dashboards and modules). Shown only to people with at least one.
 add_to_apps_screen = [
 	{
 		"name": "kgarden",
 		"logo": "/assets/kgarden/images/apps/kgarden.svg",
 		"title": "K Garden",
+		# This desk shows only the first entry per app, so the modules and dashboards are reached through the home page.
 		"route": "/kgarden-apps",
 		"has_permission": "kgarden.access.desktop.has_any_app",
 		"sequence_id": 2,
@@ -41,7 +42,8 @@ add_to_apps_screen = [
 
 # include js, css files in header of desk.html
 # app_include_css = "/assets/kgarden/css/kgarden.css"
-# app_include_js = "/assets/kgarden/js/kgarden.js"
+# "เปิดใน KGF-Construction" on ERPNext documents linked to ConstructionERP (Project, Supplier, PO, PR, PI)
+app_include_js = "/assets/kgarden/js/kg_open_in_app.js"
 
 # include js, css files in header of web template
 # web_include_css = "/assets/kgarden/css/kgarden.css"
@@ -114,6 +116,9 @@ doctype_js = {"User": "public/js/user.js"}
 # before_install = "kgarden.install.before_install"
 after_install = "kgarden.setup.ensure_custom_fields"
 after_migrate = "kgarden.setup.after_migrate"
+
+# frappe.boot.kg_apps: which K Garden apps this person may open (the desk's "เปิดใน ..." buttons)
+boot_session = "kgarden.access.desktop.boot_session"
 
 # The login page asks for the employee code (kgarden.access.login).
 update_website_context = "kgarden.access.login.update_website_context"

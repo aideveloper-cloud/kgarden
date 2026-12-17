@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="{{ language }}">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>KGF-Planner</title>
+	<link rel="icon" href="/assets/kgarden/images/apps/kgf-mark.png">
+	<style>html,body{margin:0;height:100%;overflow:hidden}iframe{border:0;display:block;width:100%;height:100%}</style>
+	<script>window.openaecHost = { taal: {{ language|tojson }}, thema: "light" };</script>
+</head>
+<body>
+	<iframe src="{{ bundle }}" title="KGF-Planner" allow="clipboard-read; clipboard-write"></iframe>
+</body>
+</html>

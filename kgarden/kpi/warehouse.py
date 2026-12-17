@@ -380,3 +380,21 @@ def take_snapshot(on_date: str | None = None) -> str:
 	if data["errors"]:
 		frappe.log_error("K Garden warehouse snapshot", "\n".join(data["errors"]))
 	return f"{written} values stored for {day} ({len(scopes)} scopes)"
+
+
+@frappe.whitelist()
+def summary() -> dict:
+	"""The home page's card for the warehouse: health (KPIs in target over every depot the person may see), stock
+	value and the first things to do. The same data as the dashboard (get(), cached)."""
+	d = get()
+	statuses = [v["status"] for b in d["by_depot"] for v in b["kpis"].values()]
+	n = {s: statuses.count(s) for s in ("good", "watch", "bad", "none")}
+	return {
+		"generated_at": d["generated_at"],
+		"good": n["good"], "watch": n["watch"], "bad": n["bad"], "none": n["none"],
+		"measured": n["good"] + n["watch"] + n["bad"],
+		"facts": [f"มูลค่าสต็อก ฿{d['stock_value']:,.0f}", f"{len(d['by_depot'])} คลัง"],
+		"todo": [{"status": t["status"], "title": t["title"], "where": t.get("depot") or "", "text": t.get("text") or ""}
+		         for t in d["todo"][:3]],
+		"errors": d["errors"],
+	}

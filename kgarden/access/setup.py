@@ -26,6 +26,8 @@ APPS = [
 	{
 		"app_code": "WMS",
 		"app_name": "WMS คลังวัตถุดิบ (production-pos)",
+		# not part of the platform yet (warehouse work runs in OpenBoxes): a new site starts with it switched off
+		"enabled": 0,
 		"scope_doctype": "Warehouse",
 		"redirect": "http://127.0.0.1:8300/auth/kgarden/callback",
 		"base_url": "http://127.0.0.1:8300",
@@ -61,6 +63,15 @@ APPS = [
 		"app_name": "KGF-Production การผลิต",
 		"roles": [("operator", "พนักงานผลิต", ""), ("supervisor", "หัวหน้างานผลิต", ""), ("admin", "ผู้ดูแลระบบผลิต", "")],
 	},
+	{
+		# KGF-Planner (Open Planner Studio), served inside ERPNext at /kgarden-planner: ERPNext's own sign-in,
+		# so no OAuth client and nothing for the Keycloak sync
+		"app_code": "PLANNER",
+		"app_name": "KGF-Planner วางแผนโครงการ",
+		"scope_doctype": "Project",
+		"base_url": "/kgarden-planner",
+		"roles": [("viewer", "ดูแผนงาน", ""), ("planner", "ผู้วางแผน", ""), ("admin", "ผู้ดูแลแผนงาน", "")],
+	},
 ]
 
 
@@ -83,7 +94,7 @@ def ensure():
 			}
 		)
 		if doc.is_new():
-			doc.enabled = 1
+			doc.enabled = spec.get("enabled", 1)
 		# The development address only seeds a new app: a deployed address (set by deploy.provision
 		# or by hand) must survive every migrate.
 		if not doc.base_url:

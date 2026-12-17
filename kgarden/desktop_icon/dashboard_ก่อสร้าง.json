@@ -1,0 +1,31 @@
+{
+ "app": "kgarden",
+ "bg_color": "gray",
+ "creation": "2026-12-02 13:25:00.495009",
+ "docstatus": 0,
+ "doctype": "Desktop Icon",
+ "hidden": 0,
+ "icon_type": "App",
+ "idx": 0,
+ "label": "Dashboard \u0e01\u0e48\u0e2d\u0e2a\u0e23\u0e49\u0e32\u0e07",
+ "link": "/kpi/construction",
+ "link_type": "External",
+ "logo_url": "/assets/kgarden/images/apps/kpi.svg?v=kgf1",
+ "modified": "2026-12-02 13:25:00.495009",
+ "modified_by": "Administrator",
+ "name": "Dashboard \u0e01\u0e48\u0e2d\u0e2a\u0e23\u0e49\u0e32\u0e07",
+ "owner": "Administrator",
+ "restrict_removal": 1,
+ "roles": [
+  {
+   "role": "KG App: CERP"
+  },
+  {
+   "role": "KG Super Admin"
+  },
+  {
+   "role": "System Manager"
+  }
+ ],
+ "standard": 1
+}

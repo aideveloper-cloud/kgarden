@@ -1,0 +1,117 @@
+{#- A department dashboard on the generic layout (kpi/common.py describes the data): construction, production.
+    The page sets `api` (whitelisted get), `dash_title`, `denied`, `denied_text`, `nav` and `first_name`. -#}
+<div class="app">
+	{% include "kgarden/templates/includes/kg_sidebar.html" %}
+
+	<main>
+		{% if denied %}
+		<div class="denied">{{ denied_text }}</div>
+		{% else %}
+		<div class="top">
+			<button class="icon-btn" id="refresh" type="button" title="ดึงข้อมูลล่าสุด" aria-label="ดึงข้อมูลล่าสุด">
+				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+		</div>
+		<section class="hero">
+			<div style="position:relative;z-index:1">
+				<h1>{{ dash_title }}</h1>
+				<p id="sub">สวัสดี {{ first_name }} · กำลังโหลด…</p>
+			</div>
+			<button class="cta" id="print" type="button">🖨 พิมพ์สรุป</button>
+		</section>
+		<div id="alerts"></div>
+
+		<section class="summary">
+			<div class="health" id="health"><div class="skel"></div></div>
+			<div>
+				<div class="todo-head">ทำก่อน</div>
+				<div class="todo" id="todo"><div class="skel"></div></div>
+			</div>
+		</section>
+
+		<div class="cards" id="cards"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+
+		<h2 class="sec">รายละเอียด</h2>
+		<div class="tables" id="tables"></div>
+		{% endif %}
+	</main>
+</div>
+{% if not denied %}
+<script>
+(() => {
+	const API = {{ api | tojson }};
+	const STATUS = { good: "ดี", watch: "เฝ้าระวัง", bad: "ต้องแก้", none: "ไม่มีข้อมูล" };
+	const MARK = { good: "✓", watch: "!", bad: "!", none: "–" };
+	const $ = (id) => document.getElementById(id);
+	const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+	const chip = (s, text) => `<span class="chip c-${s}"><i>${MARK[s]}</i>${esc(text ?? STATUS[s])}</span>`;
+	const fmt = (v, unit) => v === null || v === undefined ? "–" : `${esc(typeof v === "number" ? v.toLocaleString("th-TH", { maximumFractionDigits: 1 }) : v)}<small>${esc(unit || "")}</small>`;
+
+	function ring(good, total, status) {
+		const r = 48, c = 2 * Math.PI * r, frac = total ? good / total : 0;
+		return `<div class="ring"><svg width="112" height="112" viewBox="0 0 112 112" role="img" aria-label="ผ่านเกณฑ์ ${good} จาก ${total}">
+			<circle cx="56" cy="56" r="${r}" fill="none" stroke="var(--line)" stroke-width="10"/>
+			<circle cx="56" cy="56" r="${r}" fill="none" stroke="var(--${status})" stroke-width="10" stroke-linecap="round"
+				stroke-dasharray="${(c * frac).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 56 56)"/></svg>
+			<div class="num"><div><b>${good}</b><small>/${total}</small></div></div></div>`;
+	}
+
+	function render(d) {
+		$("sub").textContent = `${d.facts.join(" · ")} · อัปเดต ${d.generated_at.slice(11, 16)}`;
+		$("alerts").innerHTML = d.errors.map((e) => `<div class="alert">${esc(e)}</div>`).join("");
+
+		// health: every group x KPI (or the KPIs when there are no groups)
+		const cells = d.groups.length ? d.groups.flatMap((g) => Object.values(g.cells).map((c) => c.status)) : d.kpis.map((k) => k.status);
+		const n = (s) => cells.filter((x) => x === s).length, measured = n("good") + n("watch") + n("bad");
+		const overall = n("bad") ? "bad" : n("watch") ? "watch" : measured ? "good" : "none";
+		const worst = (g) => { const v = Object.values(g.cells).map((c) => c.status); return v.includes("bad") ? "bad" : v.includes("watch") ? "watch" : v.includes("good") ? "good" : "none"; };
+		$("health").innerHTML = `<div class="health-top">${ring(n("good"), measured, overall)}<div>
+				<div class="kicker">สุขภาพ${d.groups.length ? ` ${d.groups.length} ${esc(d.group_label)}` : ""}</div>
+				<div class="headline">${n("bad") ? "มีเรื่องต้องแก้วันนี้" : n("watch") ? "มีเรื่องต้องเฝ้าระวัง" : measured ? "ทุกข้ออยู่ในเกณฑ์" : "ยังไม่มีข้อมูล"}</div>
+				<div class="chips">${chip("good", `${n("good")} ดี`)}${chip("watch", `${n("watch")} เฝ้าระวัง`)}${chip("bad", `${n("bad")} ต้องแก้`)}</div></div></div>
+			${d.groups.length ? `<div class="rows">${d.groups.map((g) => `<div class="row"><span class="dot d-${worst(g)}">${MARK[worst(g)]}</span>
+				<span class="name" title="${esc(g.name)}">${esc(g.name)}</span>${d.kpis.map((k) => `<span class="dot d-${g.cells[k.key].status}" title="${esc(k.label)}: ${STATUS[g.cells[k.key].status]}"></span>`).join("")}</div>`).join("")}</div>
+				<div class="health-note">จุดสีเรียงตาม: ${d.kpis.map((k) => esc(k.label)).join(" · ")}</div>` : ""}`;
+
+		$("todo").innerHTML = d.todo.length ? d.todo.slice(0, 8).map((t, i) => `<a href="${esc(t.href)}">
+			<span class="n">${i + 1}</span><span class="t"><span class="t1">${t.where ? `<span class="dep">${esc(t.where)} ·</span>` : ""}${esc(t.title)} ${chip(t.status)}</span>
+			<span class="t2" style="display:block">${esc(t.text)}</span></span><span class="go">›</span></a>`).join("")
+			: `<div class="allgood">ไม่มีเรื่องต้องแก้ตอนนี้ 🎉</div>`;
+
+		$("cards").innerHTML = d.kpis.map((k) => {
+			const segs = d.groups.map((g) => g.cells[k.key].status), pass = segs.filter((s) => s === "good").length, meas = segs.filter((s) => s !== "none").length;
+			return `<article class="card k-${k.status}">
+				<div class="h"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${esc(k.icon)}"/></svg></span>
+					<b>${esc(k.label)}</b>${chip(k.status)}</div>
+				<div class="per"><span>${esc(k.period)}</span></div>
+				<div class="value">${fmt(k.value, k.unit)}</div>
+				<div class="sub">${esc(k.sub)}</div>
+				${segs.length ? `<div class="seg-label"><span>ผ่านเกณฑ์ ${pass}/${meas} ${esc(d.group_label)}</span></div>
+					<div class="segs">${segs.map((s, i) => `<span class="s-${s}" title="${esc(d.groups[i].name)}: ${STATUS[s]}"></span>`).join("")}</div>` : ""}
+				<div class="formula">${esc(k.formula)}</div></article>`;
+		}).join("");
+
+		$("tables").innerHTML = d.tables.map((t) => `<div class="box"><h3>${esc(t.title)} <span class="code">${t.rows.length}</span></h3>${t.rows.length
+			? `<table><thead><tr>${t.head.map((h) => `<th class="${h[1] || ""}">${esc(h[0])}</th>`).join("")}</tr></thead><tbody>${
+				t.rows.map((r) => `<tr>${r.map((c, i) => `<td class="${t.head[i][1] || ""}">${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`
+			: `<div class="empty">${esc(t.empty)}</div>`}</div>`).join("");
+	}
+
+	async function load(refresh) {
+		$("refresh").disabled = true;
+		try {
+			const r = await fetch(`/api/method/${API}?refresh=${refresh ? 1 : 0}`, { headers: { Accept: "application/json" } });
+			const body = await r.json().catch(() => ({}));
+			if (!r.ok) throw new Error(`HTTP ${r.status}`);
+			render(body.message);
+		} catch (e) {
+			$("alerts").innerHTML = `<div class="alert">โหลดข้อมูลไม่สำเร็จ (${esc(e.message)})</div>`;
+		} finally {
+			$("refresh").disabled = false;
+		}
+	}
+	$("refresh").addEventListener("click", () => load(true));
+	$("print").addEventListener("click", () => window.print());
+	load(false);
+})();
+</script>
+{% endif %}

@@ -49,6 +49,20 @@ def ensure() -> None:
 
 
 def update_website_context(context):
-	"""Call the login field what people type in it."""
-	if (context.get("path") or "").strip("/") == "login":
-		return {"login_label": LOGIN_LABEL, "login_name_placeholder": LOGIN_PLACEHOLDER}
+	"""ERPNext's own sign-in page (/login) sends people straight to the K Garden sign-in (Keycloak, the KGF
+	page), keeping where they were going: one password everywhere, so nobody types their Keycloak password
+	into ERPNext's form (2026-12-02). /login?local=1 keeps the employee-code form for Administrator and
+	service accounts, and it is also what people get when Keycloak is not set up."""
+	if (context.get("path") or "").strip("/") != "login":
+		return None
+	args = frappe.local.request.args if getattr(frappe.local, "request", None) else {}
+	if frappe.session.user == "Guest" and not args.get("local"):
+		from frappe.www.login import sanitize_redirect
+
+		from kgarden.access.home import keycloak_base, sign_in_url
+
+		if keycloak_base():
+			frappe.local.flags.redirect_location = sign_in_url(sanitize_redirect(args.get("redirect-to")) or "/kgarden-apps")
+			raise frappe.Redirect(302)  # not 301: the URL carries a one-time sign-in state
+	# Call the login field what people type in it.
+	return {"login_label": LOGIN_LABEL, "login_name_placeholder": LOGIN_PLACEHOLDER}

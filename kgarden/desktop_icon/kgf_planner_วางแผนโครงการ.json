@@ -1,0 +1,28 @@
+{
+ "app": "kgarden",
+ "bg_color": "gray",
+ "creation": "2026-12-17 13:51:38.429565",
+ "docstatus": 0,
+ "doctype": "Desktop Icon",
+ "hidden": 0,
+ "icon_type": "App",
+ "idx": 0,
+ "label": "KGF-Planner \u0e27\u0e32\u0e07\u0e41\u0e1c\u0e19\u0e42\u0e04\u0e23\u0e07\u0e01\u0e32\u0e23",
+ "link": "/kgarden-open?app=PLANNER",
+ "link_type": "External",
+ "logo_url": "/assets/kgarden/images/apps/planner.svg?v=kgf1",
+ "modified": "2026-12-17 13:51:38.429565",
+ "modified_by": "Administrator",
+ "name": "KGF-Planner \u0e27\u0e32\u0e07\u0e41\u0e1c\u0e19\u0e42\u0e04\u0e23\u0e07\u0e01\u0e32\u0e23",
+ "owner": "Administrator",
+ "restrict_removal": 1,
+ "roles": [
+  {
+   "role": "KG App: PLANNER"
+  },
+  {
+   "role": "KG Super Admin"
+  }
+ ],
+ "standard": 1
+}

@@ -19,5 +19,8 @@ def get_context(context):
 		context.denied = True
 	context.full_name = frappe.utils.get_fullname(frappe.session.user)
 	context.first_name = frappe.db.get_value("User", frappe.session.user, "first_name") or context.full_name
+	from kgarden.access.desktop import nav_context
+
+	context.nav = nav_context("KPI_WAREHOUSE")   # the shared K Garden sidebar
 	context.no_breadcrumbs = 1
 	context.title = "Dashboard คลังสินค้า"
