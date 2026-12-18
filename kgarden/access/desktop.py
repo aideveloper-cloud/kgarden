@@ -92,6 +92,10 @@ DASHBOARDS = [
 	 "logo": "/assets/kgarden/images/apps/kpi.svg?v=kgf1", "app": "OPENMES", "hint": "ใบสั่งผลิต รายสายการผลิต",
 	 "icon": "M2 20h20V9l-6 4V9l-6 4V4H2zM6 16h2M11 16h2M16 16h2",
 	 "check": "kgarden.kpi.production.allowed", "summary": "kgarden.kpi.production.summary"},
+	{"code": "KPI_PRODUCTION_SHEET", "label": "สถานะการสั่งผลิต", "department": "การผลิต", "url": "/kpi/production-sheet",
+	 "logo": "/assets/kgarden/images/apps/kpi.svg?v=kgf1", "app": "OPENMES", "hint": "จาก Google Sheet ทุก 5 นาที",
+	 "icon": "M4 3h16v18H4zM4 9h16M4 15h16M10 3v18",
+	 "check": "kgarden.production_sheet.allowed", "summary": "kgarden.production_sheet.summary"},
 ]
 
 

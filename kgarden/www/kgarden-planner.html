@@ -6,7 +6,29 @@
 	<title>KGF-Planner</title>
 	<link rel="icon" href="/assets/kgarden/images/apps/kgf-mark.png">
 	<style>html,body{margin:0;height:100%;overflow:hidden}iframe{border:0;display:block;width:100%;height:100%}</style>
-	<script>window.openaecHost = { taal: {{ language|tojson }}, thema: "light" };</script>
+	<script>
+	// Site storage for the planner (open-planner-studio src/services/fileAccess/siteHost.ts). For now one read-only file:
+	// the open production orders of the production sheet (kgarden.production_sheet.planner_file), made fresh on open.
+	(() => {
+		const SHEET = { id: "kg-production-sheet", name: "แผนการผลิต (ตามชีต).ifc" };
+		const api = async (method) => {
+			const r = await fetch(`/api/method/${method}`, { headers: { Accept: "application/json" }, credentials: "same-origin" });
+			if (!r.ok) throw new Error(`HTTP ${r.status}`);
+			return (await r.json()).message;
+		};
+		const storage = {
+			async list() { return {{ sheet_allowed|tojson }} ? [{ ...SHEET, modified: new Date().toISOString() }] : []; },
+			async open(id) {
+				if (id !== SHEET.id) throw Object.assign(new Error("not found"), { code: "not-found" });
+				const text = await api("kgarden.production_sheet.planner_file");
+				return { file: { ...SHEET, modified: new Date().toISOString() }, data: text, readOnly: true };
+			},
+			async save() { throw new Error("แผนจากชีตเป็นแบบอ่านอย่างเดียว — แก้ไขที่ Google Sheet"); },
+			async versions() { return []; },
+		};
+		window.openaecHost = { taal: {{ language|tojson }}, thema: "light", storage };
+	})();
+	</script>
 </head>
 <body>
 	<iframe src="{{ bundle }}" title="KGF-Planner" allow="clipboard-read; clipboard-write"></iframe>

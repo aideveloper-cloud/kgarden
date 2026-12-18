@@ -23,6 +23,14 @@ def get_context(context):
 		frappe.local.flags.redirect_location = "/kgarden-apps"
 		raise frappe.Redirect(302)
 	context.bundle = BUNDLE
+	from kgarden.production_sheet import allowed
+
+	try:
+		allowed(frappe.session.user)
+		context.sheet_allowed = True
+	except frappe.PermissionError:
+		frappe.local.message_log = []
+		context.sheet_allowed = False
 	context.language = "th" if (frappe.db.get_value("User", frappe.session.user, "language") or "th").startswith("th") else "en"
 	context.no_breadcrumbs = 1
 	context.title = "KGF-Planner"

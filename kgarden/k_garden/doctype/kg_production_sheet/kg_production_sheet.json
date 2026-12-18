@@ -1,0 +1,112 @@
+{
+ "doctype": "DocType",
+ "name": "KG Production Sheet",
+ "module": "K Garden",
+ "custom": 0,
+ "issingle": 1,
+ "istable": 0,
+ "editable_grid": 0,
+ "engine": "InnoDB",
+ "track_changes": 1,
+ "description": "The production status Google Sheet that kgarden.production_sheet copies into KG Sheet Row every 5 minutes. The sheet must be shared as 'anyone with the link can view'.",
+ "fields": [
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled",
+   "default": "0"
+  },
+  {
+   "fieldname": "sheet_url",
+   "fieldtype": "Data",
+   "label": "Google Sheet URL",
+   "description": "https://docs.google.com/spreadsheets/d/<id>/..."
+  },
+  {
+   "fieldname": "sec_status",
+   "fieldtype": "Section Break",
+   "label": "Last Sync"
+  },
+  {
+   "fieldname": "last_sync",
+   "fieldtype": "Datetime",
+   "label": "Last Successful Sync",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_try",
+   "fieldtype": "Datetime",
+   "label": "Last Try",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_error",
+   "fieldtype": "Small Text",
+   "label": "Last Error",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tabs",
+   "fieldtype": "Code",
+   "label": "Tabs",
+   "options": "JSON",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_modules",
+   "fieldtype": "Section Break",
+   "label": "Modules"
+  },
+  {
+   "fieldname": "openmes_enabled",
+   "fieldtype": "Check",
+   "label": "Send open orders to OpenMES",
+   "default": "0",
+   "description": "Needs site config kg_openmes (url, api_key) and the lines below in OpenMES"
+  },
+  {
+   "fieldname": "openmes_lines",
+   "fieldtype": "Code",
+   "label": "OpenMES Line per Tab",
+   "options": "JSON",
+   "description": "{\"<tab name>\": \"<line code>\"}; empty = FENCE / GATE / PILE for the three order tabs"
+  },
+  {
+   "fieldname": "openmes_error",
+   "fieldtype": "Small Text",
+   "label": "Last OpenMES Error",
+   "read_only": 1
+  },
+  {
+   "fieldname": "openmes_sent",
+   "fieldtype": "Code",
+   "label": "Sent to OpenMES",
+   "options": "JSON",
+   "read_only": 1,
+   "hidden": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1
+  },
+  {
+   "role": "KG Super Admin",
+   "read": 1,
+   "write": 1
+  }
+ ],
+ "owner": "Administrator",
+ "modified_by": "Administrator",
+ "creation": "2026-12-18 12:00:00.000000",
+ "modified": "2026-12-18 15:00:00.000000",
+ "index_web_pages_for_search": 0,
+ "row_format": "Dynamic",
+ "states": [],
+ "links": [],
+ "actions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC"
+}

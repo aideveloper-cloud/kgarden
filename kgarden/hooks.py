@@ -210,6 +210,7 @@ update_website_context = "kgarden.access.login.update_website_context"
 scheduler_events = {
 	"cron": {
 		"0 6 * * 1": ["kgarden.kpi.warehouse.take_snapshot"],
+		"*/5 * * * *": ["kgarden.production_sheet.sync"],
 	},
 }
 
