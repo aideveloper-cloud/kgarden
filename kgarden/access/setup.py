@@ -64,6 +64,34 @@ APPS = [
 		"roles": [("operator", "พนักงานผลิต", ""), ("supervisor", "หัวหน้างานผลิต", ""), ("admin", "ผู้ดูแลระบบผลิต", "")],
 	},
 	{
+		# KGF-CRM (Horilla CRM, added 2026-12-19): leads and deals. K Garden sign-in through Keycloak client
+		# `crm` (poc/crm patch 0003; the role below becomes its user's role at sign-in); won deals become
+		# Customers through kgarden-platform services/crm-bridge.
+		"app_code": "CRM",
+		"app_name": "KGF-CRM ลูกค้าสัมพันธ์",
+		"base_url": "http://localhost:8031",
+		"roles": [("sales", "พนักงานขาย", ""), ("sales_manager", "ผู้จัดการฝ่ายขาย", ""), ("admin", "ผู้ดูแลระบบ CRM", "")],
+	},
+	{
+		# KGF-MRP (frePPLe Community, MIT, added 2026-12-19): production / material planning. Its own sign-in
+		# for now; services/mrp-bridge in kgarden-platform copies items, BOMs, WOs, POs, SOs and stock into it
+		# (read-only towards ERPNext).
+		"app_code": "MRP",
+		"app_name": "KGF-MRP วางแผนการผลิต",
+		"base_url": "http://localhost:8032",
+		"roles": [("viewer", "ดูแผนผลิต", ""), ("planner", "ผู้วางแผนผลิต", ""), ("admin", "ผู้ดูแลระบบ MRP", "")],
+	},
+	{
+		# KGF-HR (Horilla HR, LGPL-2.1, added 2026-12-18): owner of employee records (byteHR import). K Garden
+		# sign-in through Keycloak client `hrm` (poc/hrm patch 0003), for every employee; the tile shows to everyone
+		# with a team (desktop.EVERYONE_APPS). Only admin matters as a role here: it makes a KGF-HR superuser;
+		# HR staff rights are given inside KGF-HR. Employees go to ERPNext through services/hrm-bridge.
+		"app_code": "HR",
+		"app_name": "KGF-HR บุคคล",
+		"base_url": "http://localhost:8030",
+		"roles": [("employee", "พนักงาน", ""), ("admin", "ผู้ดูแลระบบ HR", "")],
+	},
+	{
 		# KGF-Planner (Open Planner Studio), served inside ERPNext at /kgarden-planner: ERPNext's own sign-in,
 		# so no OAuth client and nothing for the Keycloak sync
 		"app_code": "PLANNER",

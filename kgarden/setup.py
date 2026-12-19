@@ -5,6 +5,20 @@ Applied on install and after every `bench migrate`, so they are safe to re-run.
 
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
+def _mrp_ref_field(after):
+	return {
+		"fieldname": "kg_mrp_ref",
+		"label": "KGF-MRP",
+		"fieldtype": "Data",
+		"insert_after": after,
+		"read_only": 1,
+		"no_copy": 1,
+		"print_hide": 1,
+		"search_index": 1,
+		"description": "ร่างนี้สร้างจากแผน KGF-MRP (แก้หรือส่งได้ตามปกติ เมื่อมีคนแก้แล้วแผนรอบถัดไปจะไม่ไปแตะ)",
+	}
+
+
 def _cerp_id_field(insert_after: str) -> dict:
 	# The ConstructionERP row this record was created from; unique so a retry finds it again.
 	return {
@@ -159,7 +173,7 @@ CUSTOM_FIELDS = {
 			"fieldname": "kg_team",
 			"label": "ทีม",
 			"fieldtype": "Select",
-			"options": "\nทีมบัญชี\nทีมก่อสร้าง\nทีมคลัง\nทีมผลิต\nผู้ดูแลระบบ",
+			"options": "\nทีมบัญชี\nทีมก่อสร้าง\nทีมคลัง\nทีมผลิต\nผู้ดูแลระบบ\nทีมขาย",
 			"insert_after": "kg_employee_code",
 			"description": "เข้าได้เฉพาะแอปของทีม (ตั้งที่ Keycloak); ซิงก์ไป Keycloak พร้อมรหัสพนักงาน",
 		},
@@ -195,8 +209,58 @@ CUSTOM_FIELDS = {
 			"description": "เข้าระบบแล้วไปที่หน้างานของแอปนี้ทันที (ว่างไว้: ถ้ามีแอปเดียวไปแอปนั้น ถ้ามีหลายแอปแสดงหน้ารวมแอป)",
 		},
 	],
+	# KGF-HR (Horilla) owns the employee records; services/hrm-bridge keeps Employee in step with it.
+	"Employee": [
+		{
+			"fieldname": "kg_hrm_id",
+			"label": "KGF-HR ID",
+			"fieldtype": "Data",
+			"insert_after": "employee_number",
+			"unique": 1,
+			"read_only": 1,
+			"no_copy": 1,
+			"print_hide": 1,
+			"search_index": 1,
+			"description": "ข้อมูลพนักงานแก้ที่ KGF-HR ระบบส่งมาให้อัตโนมัติ",
+		}
+	],
+	# KGF-CRM (Horilla CRM): an account with a Closed Won deal becomes a Customer (services/crm-bridge);
+	# after that ERPNext owns the customer and the CRM account follows it.
+	"Customer": [
+		{
+			"fieldname": "kg_crm_id",
+			"label": "KGF-CRM Account ID",
+			"fieldtype": "Data",
+			"insert_after": "customer_name",
+			"unique": 1,
+			"read_only": 1,
+			"no_copy": 1,
+			"print_hide": 1,
+			"search_index": 1,
+			"description": "บัญชีลูกค้าใน KGF-CRM ที่ลูกค้ารายนี้มาจาก (ปิดดีลแล้ว)",
+		}
+	],
+	"Contact": [
+		{
+			"fieldname": "kg_crm_id",
+			"label": "KGF-CRM Contact ID",
+			"fieldtype": "Data",
+			"insert_after": "company_name",
+			"unique": 1,
+			"read_only": 1,
+			"no_copy": 1,
+			"print_hide": 1,
+			"search_index": 1,
+		}
+	],
 	"Supplier": [_cerp_id_field("supplier_name")],
 	"Project": [_cerp_id_field("project_name")],
+	# KGF-MRP (frePPLe): services/mrp-bridge turns the plan's proposals into DRAFT Work Orders, Purchase
+	# Orders and Material Requests and marks them here, so the next plan updates or removes only its own
+	# untouched drafts. Submitted documents are never changed by the bridge.
+	"Work Order": [_mrp_ref_field("bom_no")],
+	"Purchase Order": [_mrp_ref_field("supplier")],
+	"Material Request": [_mrp_ref_field("material_request_type")],
 }
 
 

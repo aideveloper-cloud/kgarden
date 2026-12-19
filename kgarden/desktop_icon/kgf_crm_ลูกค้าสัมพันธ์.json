@@ -1,0 +1,28 @@
+{
+ "app": "kgarden",
+ "bg_color": "gray",
+ "creation": "2026-12-19 11:06:29.878306",
+ "docstatus": 0,
+ "doctype": "Desktop Icon",
+ "hidden": 0,
+ "icon_type": "App",
+ "idx": 0,
+ "label": "KGF-CRM \u0e25\u0e39\u0e01\u0e04\u0e49\u0e32\u0e2a\u0e31\u0e21\u0e1e\u0e31\u0e19\u0e18\u0e4c",
+ "link": "/kgarden-open?app=CRM",
+ "link_type": "External",
+ "logo_url": "/assets/kgarden/images/apps/crm.svg?v=kgf1",
+ "modified": "2026-12-19 11:06:29.878306",
+ "modified_by": "Administrator",
+ "name": "KGF-CRM \u0e25\u0e39\u0e01\u0e04\u0e49\u0e32\u0e2a\u0e31\u0e21\u0e1e\u0e31\u0e19\u0e18\u0e4c",
+ "owner": "Administrator",
+ "restrict_removal": 1,
+ "roles": [
+  {
+   "role": "KG App: CRM"
+  },
+  {
+   "role": "KG Super Admin"
+  }
+ ],
+ "standard": 1
+}

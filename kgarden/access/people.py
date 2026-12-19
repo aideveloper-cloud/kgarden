@@ -13,12 +13,14 @@ from kgarden.access.user import app_access
 
 # team -> KG App codes it may open. Same table as poc/keycloak/setup-teams.sh (confirmed 2026-11-27).
 TEAM_APPS = {
-	"ทีมบัญชี": ["ERPNEXT"],
-	"ทีมก่อสร้าง": ["CERP"],
-	"ทีมคลัง": ["OPENBOXES"],
-	"ทีมผลิต": ["OPENMES"],
-	"ผู้ดูแลระบบ": ["ERPNEXT", "CERP", "OPENBOXES", "OPENMES"],
+	"ทีมบัญชี": ["ERPNEXT", "HR"],
+	"ทีมก่อสร้าง": ["CERP", "HR"],
+	"ทีมคลัง": ["OPENBOXES", "HR"],
+	"ทีมผลิต": ["OPENMES", "MRP", "HR"],  # KGF-MRP (2026-12-19): production planning
+	"ผู้ดูแลระบบ": ["ERPNEXT", "CERP", "OPENBOXES", "OPENMES", "CRM", "MRP", "HR"],
+	"ทีมขาย": ["CRM", "HR"],  # KGF-CRM (2026-12-19); Keycloak also lets them into ERPNext for the home page
 }
+# KGF-HR (2026-12-19) is in every team: every employee may sign in to see their own leave / attendance.
 
 
 @frappe.whitelist(methods=["GET"])

@@ -21,7 +21,13 @@ ICONS = {
 	"CERP": ("KGF-Construction ก่อสร้าง", "/assets/kgarden/images/apps/cerp.svg?v=kgf1"),
 	"WMS": ("WMS คลังวัตถุดิบ", "/assets/kgarden/images/apps/wms.svg?v=kgf1"),
 	"PLANNER": ("KGF-Planner วางแผนโครงการ", "/assets/kgarden/images/apps/planner.svg?v=kgf1"),
+	"CRM": ("KGF-CRM ลูกค้าสัมพันธ์", "/assets/kgarden/images/apps/crm.svg?v=kgf1"),
+	"MRP": ("KGF-MRP วางแผนการผลิต", "/assets/kgarden/images/apps/mrp.svg?v=kgf1"),
+	"HR": ("KGF-HR บุคคล", "/assets/kgarden/images/apps/hr.svg?v=kgf1"),
 }
+# apps every person with a team may open (decided 2026-12-19: KGF-HR is self-service for all employees;
+# what each person sees inside is set in KGF-HR itself)
+EVERYONE_APPS = {"HR"}
 # Desktop Icon is named by its label: icons made under an earlier label are renamed, not duplicated
 # (K Garden rebrand 2026-12-01).
 OLD_LABELS = {
@@ -136,6 +142,7 @@ def my_apps(user: str | None = None) -> list[dict]:
 		return []
 	roles = set(frappe.get_roles(user))
 	admin = is_super_admin(user)
+	has_team = bool(frappe.db.get_value("User", user, "kg_team"))
 	out = []
 	desk = frappe.db.get_value("KG App", "ERPNEXT", ["enabled", "access_role"], as_dict=True)
 	if desk and desk.enabled and (admin or desk.access_role in roles):
@@ -145,7 +152,7 @@ def my_apps(user: str | None = None) -> list[dict]:
 		app = frappe.db.get_value("KG App", code, ["enabled", "base_url", "access_role"], as_dict=True)
 		if not app or not app.enabled or not app.base_url:
 			continue
-		if admin or app.access_role in roles:
+		if admin or app.access_role in roles or (code in EVERYONE_APPS and has_team):
 			base = app.base_url.rstrip("/")
 			out.append({"code": code, "label": label, "logo": logo, "url": base, "new_tab": True})
 	return out
@@ -163,6 +170,9 @@ WORK_PAGES = {
 	"ERPNEXT": {"*": ""},  # its address is already /desk
 	"WMS": {"*": ""},
 	"PLANNER": {"*": ""},
+	"CRM": {"*": "/crm/opportunities/opportunities-view/"},  # the deal pipeline
+	"MRP": {"*": ""},  # frePPLe's own start page (plan overview)
+	"HR": {"*": ""},  # KGF-HR's own home page (the person's own leave / attendance)
 }
 
 

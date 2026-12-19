@@ -1,0 +1,28 @@
+{
+ "app": "kgarden",
+ "bg_color": "gray",
+ "creation": "2026-12-19 14:17:02.711245",
+ "docstatus": 0,
+ "doctype": "Desktop Icon",
+ "hidden": 0,
+ "icon_type": "App",
+ "idx": 0,
+ "label": "KGF-HR \u0e1a\u0e38\u0e04\u0e04\u0e25",
+ "link": "/kgarden-open?app=HR",
+ "link_type": "External",
+ "logo_url": "/assets/kgarden/images/apps/hr.svg?v=kgf1",
+ "modified": "2026-12-19 14:17:02.711245",
+ "modified_by": "Administrator",
+ "name": "KGF-HR \u0e1a\u0e38\u0e04\u0e04\u0e25",
+ "owner": "Administrator",
+ "restrict_removal": 1,
+ "roles": [
+  {
+   "role": "KG App: HR"
+  },
+  {
+   "role": "KG Super Admin"
+  }
+ ],
+ "standard": 1
+}
