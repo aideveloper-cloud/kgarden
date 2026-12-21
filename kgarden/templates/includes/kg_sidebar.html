@@ -1,7 +1,7 @@
 {#- The K Garden sidebar, shared by the home page and the department dashboards (access/desktop.nav_context).
     Only what this person may use: the department dashboards they may see and the modules (apps) they may open. -#}
 <aside class="side" aria-label="K Garden">
-	<div class="brand"><b>K Garden</b><span class="tag">KGF</span></div>
+	<div class="brand"><img src="/assets/kgarden/images/apps/kgf-mark-reverse.png?v=1" alt="KGF"><b>K Garden</b></div>
 	<div class="brand-sub">{{ nav.full_name }}</div>
 	<a class="nav{% if nav.current == 'HOME' %} on{% endif %}" href="/kgarden-apps"{% if nav.current == 'HOME' %} aria-current="page"{% endif %}>
 		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>หน้าหลัก</a>
